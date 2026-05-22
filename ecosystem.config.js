@@ -2,8 +2,7 @@ module.exports = {
   apps: [
     {
       name: "next-app",
-      script: "node_modules/.bin/next",
-      args: "start",
+      script: ".next/standalone/server.js",
       cwd: "C:/opt/app",
       env: {
         NODE_ENV: "production",
