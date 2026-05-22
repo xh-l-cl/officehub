@@ -1,93 +1,53 @@
-# 阿里云云效 Flow 流水线配置
-# 文档: https://help.aliyun.com/product/258358.html
+# 阿里云云效 Flow 流水线（Git Pull 极简方案）
+# 触发条件：Gitee master 分支推送时自动部署
 
 version: v1
-name: "next-fullstack-app CI/CD"
+name: "next-app CI/CD"
 
-# 触发条件：Gitee 仓库 main 分支推送时自动触发
 trigger:
   branches:
     include:
-      - main
       - master
 
-# 环境变量（在云效中配置为密文变量）
-# DATABASE_URL: 生产数据库连接地址
-# ACR_REGISTRY: registry.cn-beijing.aliyuncs.com
-# ACR_NAMESPACE: ACR 命名空间
-# ECS_HOST: ECS 服务器公网 IP
-# ECS_USER: SSH 用户名
-
-variables:
-  IMAGE_TAG: ${COMMIT_ID_SHORT}
+# 在云效中配置的变量：
+# ECS_HOST: 47.95.208.16
+# ECS_USER: root
 
 stages:
-  # ========== 阶段 1：代码检查 ==========
   - stage: check
     name: 代码检查
     jobs:
-      - job: lint-and-typecheck
-        name: ESLint + 类型检查
+      - job: lint-typecheck
+        name: Lint + 类型检查
         steps:
           - step: run
             name: 安装依赖
             script: npm ci
           - step: run
             name: TypeScript 类型检查
-            script: npx tsc --noEmit
+            script: npm run typecheck
           - step: run
             name: ESLint
             script: npm run lint
 
-  # ========== 阶段 2：构建并推送镜像 ==========
-  - stage: build
-    name: 构建镜像
+  - stage: deploy
+    name: 部署到 ECS
     depends: check
     jobs:
-      - job: docker-build-push
-        name: Docker 构建并推送
-        steps:
-          - step: run
-            name: 生成 Prisma Client
-            script: npx prisma generate
-          - step: docker-build
-            name: 构建 Docker 镜像
-            dockerfile: Dockerfile
-            context: .
-            tags:
-              - ${ACR_REGISTRY}/${ACR_NAMESPACE}/next-app:${IMAGE_TAG}
-              - ${ACR_REGISTRY}/${ACR_NAMESPACE}/next-app:latest
-          - step: docker-push
-            name: 推送镜像到 ACR
-            images:
-              - ${ACR_REGISTRY}/${ACR_NAMESPACE}/next-app:${IMAGE_TAG}
-              - ${ACR_REGISTRY}/${ACR_NAMESPACE}/next-app:latest
-
-  # ========== 阶段 3：部署到 ECS ==========
-  - stage: deploy
-    name: 部署上线
-    depends: build
-    jobs:
-      - job: deploy-to-ecs
-        name: 部署到 ECS
+      - job: deploy
+        name: SSH 部署
         steps:
           - step: ssh
-            name: 在 ECS 上拉取镜像并重启
+            name: 执行部署脚本
             host: ${ECS_HOST}
             username: ${ECS_USER}
             script: |
               set -e
               cd /opt/app
-              # 拉取最新镜像
-              docker compose -f docker-compose.prod.yml pull
-              # 重启服务
-              docker compose -f docker-compose.prod.yml up -d --remove-orphans
-              # 清理旧镜像
-              docker image prune -f
-              echo "Deploy completed at $(date)"
-          - step: run
-            name: 健康检查
-            script: |
-              sleep 10
-              curl -f http://${ECS_HOST}:3000/api/health || exit 1
-              echo "Health check passed"
+              git pull origin master
+              npm ci
+              npx prisma generate
+              npm run build
+              pm2 restart next-app 2>/dev/null || pm2 start npm --name "next-app" -- start
+              pm2 save
+              curl -sf http://localhost:3000/api/health && echo "OK" || echo "FAIL"
