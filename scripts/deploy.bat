@@ -3,15 +3,21 @@ echo === Deploying Next.js App ===
 cd /d C:\opt\app
 
 echo.
-echo [1/4] Git Pull...
+echo [1/5] Git Pull...
 git -c credential.helper= pull origin master
 
 echo.
-echo [2/4] Install Dependencies...
+echo [2/5] Install Dependencies (with dev)...
+set NODE_ENV=development
 call npm ci
+set NODE_ENV=production
 
 echo.
-echo [3/4] Build...
+echo [3/5] DB Push...
+call npx prisma db push --accept-data-loss
+
+echo.
+echo [4/5] Build...
 call npx prisma generate
 call npm run build
 if %ERRORLEVEL% NEQ 0 (
@@ -20,7 +26,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo.
-echo [4/4] Restart Server...
+echo [5/5] Restart Server...
 schtasks /end /tn NextApp 2>nul
 timeout /t 3 /nobreak >nul
 taskkill /f /im node.exe 2>nul

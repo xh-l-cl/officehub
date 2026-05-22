@@ -7,12 +7,48 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
+model Task {
   id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
+  title     String
+  completed Boolean  @default(false)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@map("users")
+  @@map("tasks")
+}
+
+model Employee {
+  id        Int      @id @default(autoincrement())
+  name      String
+  age       Int
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("employees")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  icon      String   @default("💻")
+  color     String   @default("from-blue-400 to-blue-600")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  devices   Device[]
+
+  @@map("categories")
+}
+
+model Device {
+  id         Int      @id @default(autoincrement())
+  name       String
+  model      String   @default("")
+  status     String   @default("active")
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("devices")
 }
