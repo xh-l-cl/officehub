@@ -94,8 +94,8 @@ echo "=== Step 7: Signing APK ==="
   --ks-pass pass:android \
   --ks-key-alias androiddebugkey \
   --key-pass pass:android \
-  --out "$PROJECT/office-manage-1.1.apk" \
+  --out "$PROJECT/office-manage-1.2.apk" \
   "$BUILD/unsigned.apk"
 
-echo "=== Done! APK at: $PROJECT/office-manage-1.1.apk ==="
-ls -la "$PROJECT/office-manage-1.1.apk"
+echo "=== Done! APK at: $PROJECT/office-manage-1.2.apk ==="
+ls -la "$PROJECT/office-manage-1.2.apk"
