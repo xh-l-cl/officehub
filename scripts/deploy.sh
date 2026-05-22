@@ -7,7 +7,7 @@ set -euo pipefail
 
 IMAGE_TAG="${1:-latest}"
 APP_DIR="/opt/app"
-IMAGE="registry.cn-hangzhou.aliyuncs.com/<your-namespace>/next-app:${IMAGE_TAG}"
+IMAGE="registry.cn-beijing.aliyuncs.com/<your-namespace>/next-app:${IMAGE_TAG}"
 
 echo "=== Deploying ${IMAGE_TAG} at $(date) ==="
 
