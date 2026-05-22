@@ -1,0 +1,17 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: next-app
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - /opt/app/.env
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
