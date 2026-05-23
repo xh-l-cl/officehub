@@ -6,12 +6,12 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const filePath = join(process.cwd(), 'public', 'office-manage-1.2.apk');
+    const filePath = join(process.cwd(), 'public', 'office-manage-1.3.apk');
     const file = await readFile(filePath);
     return new NextResponse(file, {
       headers: {
         'Content-Type': 'application/vnd.android.package-archive',
-        'Content-Disposition': 'attachment; filename="office-manage-1.2.apk"',
+        'Content-Disposition': 'attachment; filename="office-manage-1.3.apk"',
         'Content-Length': String(file.length),
       },
     });

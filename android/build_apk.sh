@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Paths
+VER="1.3"
 SDK="/c/Android"
 BUILD_TOOLS="$SDK/build-tools/34.0.0"
 PLATFORM="$SDK/platforms/android-34/android.jar"
@@ -9,6 +9,7 @@ PROJECT="/c/Users/chaim/Desktop/next-fullstack-app/android"
 APP="$PROJECT/app"
 SRC="$APP/src/main"
 RES="$SRC/res"
+ASSETS="$SRC/assets"
 JAVA_SRC="$SRC/java"
 BUILD="$PROJECT/build"
 GEN="$BUILD/gen"
@@ -24,17 +25,26 @@ echo "=== Step 1: Compiling resources ==="
   --dir "$RES" \
   -o "$BUILD/res.zip"
 
-# Step 2: Link resources and generate R.java
+# Step 2: Link resources and generate R.java (with assets)
 echo "=== Step 2: Linking resources ==="
-"$BUILD_TOOLS/aapt2.exe" link \
-  --manifest "$SRC/AndroidManifest.xml" \
-  --java "$GEN" \
-  -I "$PLATFORM" \
-  -o "$BUILD/base.apk" \
-  "$BUILD/res.zip" \
-  --auto-add-overlay
-
-# Remove the unlinked APK (we'll create a proper one later)
+if [ -d "$ASSETS" ] && [ "$(ls -A "$ASSETS" 2>/dev/null)" ]; then
+  "$BUILD_TOOLS/aapt2.exe" link \
+    --manifest "$SRC/AndroidManifest.xml" \
+    --java "$GEN" \
+    -I "$PLATFORM" \
+    -A "$ASSETS" \
+    -o "$BUILD/base.apk" \
+    "$BUILD/res.zip" \
+    --auto-add-overlay
+else
+  "$BUILD_TOOLS/aapt2.exe" link \
+    --manifest "$SRC/AndroidManifest.xml" \
+    --java "$GEN" \
+    -I "$PLATFORM" \
+    -o "$BUILD/base.apk" \
+    "$BUILD/res.zip" \
+    --auto-add-overlay
+fi
 rm -f "$BUILD/base.apk"
 
 # Step 3: Compile Java sources
@@ -51,24 +61,28 @@ echo "=== Step 4: Converting to DEX ==="
 "$BUILD_TOOLS/d8.bat" \
   --lib "$PLATFORM" \
   --output "$DEX" \
-  --classpath "$CLASSES" \
   "$CLASSES"/*.class
 
-# Find the classes.dex file in the output
-DEX_FILE=$(find "$DEX" -name "classes*.dex" -o -name "classes*.jar" | head -1)
-if [ -z "$DEX_FILE" ]; then
-  DEX_FILE="$DEX/classes.dex"
-fi
-
-# Step 5: Package APK
+# Step 5: Package APK with assets and dex
 echo "=== Step 5: Packaging APK ==="
-"$BUILD_TOOLS/aapt2.exe" link \
-  --manifest "$SRC/AndroidManifest.xml" \
-  -I "$PLATFORM" \
-  -o "$BUILD/unsigned.apk" \
-  "$BUILD/res.zip" \
-  "$DEX_FILE" \
-  --auto-add-overlay
+if [ -d "$ASSETS" ] && [ "$(ls -A "$ASSETS" 2>/dev/null)" ]; then
+  "$BUILD_TOOLS/aapt2.exe" link \
+    --manifest "$SRC/AndroidManifest.xml" \
+    -I "$PLATFORM" \
+    -A "$ASSETS" \
+    -o "$BUILD/unsigned.apk" \
+    "$BUILD/res.zip" \
+    "$DEX/classes.dex" \
+    --auto-add-overlay
+else
+  "$BUILD_TOOLS/aapt2.exe" link \
+    --manifest "$SRC/AndroidManifest.xml" \
+    -I "$PLATFORM" \
+    -o "$BUILD/unsigned.apk" \
+    "$BUILD/res.zip" \
+    "$DEX/classes.dex" \
+    --auto-add-overlay
+fi
 
 # Step 6: Create debug keystore if not exists
 KEYSTORE="$HOME/.android/debug.keystore"
@@ -87,15 +101,15 @@ if [ ! -f "$KEYSTORE" ]; then
     -noprompt
 fi
 
-# Step 7: Align and sign APK
+# Step 7: Sign APK
 echo "=== Step 7: Signing APK ==="
 "$BUILD_TOOLS/apksigner.bat" sign \
   --ks "$KEYSTORE" \
   --ks-pass pass:android \
   --ks-key-alias androiddebugkey \
   --key-pass pass:android \
-  --out "$PROJECT/office-manage-1.2.apk" \
+  --out "$PROJECT/office-manage-$VER.apk" \
   "$BUILD/unsigned.apk"
 
-echo "=== Done! APK at: $PROJECT/office-manage-1.2.apk ==="
-ls -la "$PROJECT/office-manage-1.2.apk"
+echo "=== Done! APK at: $PROJECT/office-manage-$VER.apk ==="
+ls -la "$PROJECT/office-manage-$VER.apk"
