@@ -20,7 +20,7 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
 
-    private static final String REMOTE_URL = "http://47.95.208.16/";
+    private static final String REMOTE_URL = "http://47.95.208.16/?app=1";
     private static final String REMOTE_HOST = "47.95.208.16";
 
     private WebView webView;

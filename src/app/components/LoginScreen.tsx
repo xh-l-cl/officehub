@@ -9,9 +9,12 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
+  const isInApp = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('app');
+
   return (
     <div className="h-full bg-gradient-to-b from-blue-600 to-blue-700 flex flex-col">
-      {/* Download App Banner */}
+      {/* Download App Banner — hidden inside native app */}
+      {!isInApp && (
       <div className="bg-blue-500/30 border-b border-blue-400/20 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -26,6 +29,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           下载
         </a>
       </div>
+      )}
 
       {/* Logo Section */}
       <div className="flex-1 flex flex-col items-center justify-center px-6">
@@ -34,8 +38,8 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
         </div>
-        <h1 className="text-3xl font-bold text-white mb-2">移动办公助手</h1>
-        <p className="text-blue-100 text-sm">企业员工管理系统</p>
+        <h1 className="text-3xl font-bold text-white mb-2">OfficeHub</h1>
+        <p className="text-blue-100 text-sm">Employee Management</p>
       </div>
 
       {/* Login Form */}

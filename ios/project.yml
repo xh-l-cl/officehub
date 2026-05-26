@@ -1,0 +1,19 @@
+name: OfficeHub
+options:
+  bundleIdPrefix: com.office.app
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  OfficeHub:
+    type: application
+    platform: iOS
+    sources:
+      - OfficeHub
+    settings:
+      base:
+        INFOPLIST_FILE: OfficeHub/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.office.app
+        PRODUCT_NAME: OfficeHub
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+    dependencies: []

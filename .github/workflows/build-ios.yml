@@ -1,0 +1,48 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: cd ios && xcodegen generate
+
+      - name: Build IPA
+        run: |
+          cd ios
+          xcodebuild \
+            -project OfficeHub.xcodeproj \
+            -scheme OfficeHub \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/OfficeHub.xcarchive \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p ios/build/Payload
+          cp -R ios/build/OfficeHub.xcarchive/Products/Applications/OfficeHub.app ios/build/Payload/
+          cd ios/build
+          zip -r ../../OfficeHub-1.0.ipa Payload
+          rm -rf Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfficeHub-1.0.ipa
+          path: OfficeHub-1.0.ipa

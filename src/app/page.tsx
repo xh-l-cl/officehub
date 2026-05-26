@@ -33,7 +33,7 @@ export default function Home() {
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-br from-blue-50 to-indigo-100 md:flex md:items-center md:justify-center">
-      <div className="w-full min-h-[100dvh] md:min-h-0 md:max-w-md md:mx-auto md:border-x md:shadow-2xl bg-white overflow-hidden">
+      <div className="w-full h-[100dvh] flex flex-col md:h-auto md:min-h-0 md:max-w-md md:mx-auto md:border-x md:shadow-2xl bg-white overflow-hidden">
         {/* Screen Content */}
         {currentScreen === 'login' && <LoginScreen onLogin={() => setCurrentScreen('employeeList')} />}
         {currentScreen === 'employeeList' && (

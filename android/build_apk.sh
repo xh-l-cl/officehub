@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-VER="1.3"
+VER="1.4"
 SDK="/c/Android"
 BUILD_TOOLS="$SDK/build-tools/34.0.0"
 PLATFORM="$SDK/platforms/android-34/android.jar"

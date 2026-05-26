@@ -13,11 +13,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "移动办公助手",
-  description: "企业员工管理系统",
+  title: "OfficeHub",
+  description: "Employee management system",
   appleWebApp: {
     capable: true,
-    title: "办公助手",
+    title: "OfficeHub",
     statusBarStyle: "default",
   },
 };
@@ -39,7 +39,7 @@ export default function RootLayout({
       lang="zh-CN"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="h-full flex flex-col">{children}</body>
     </html>
   );
 }
